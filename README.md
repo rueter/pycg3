@@ -159,8 +159,11 @@ On the Erzya and Moksha `disambiguator.cg3` grammars of GiellaLT (lang-myv: 8 73
   `ALL`, `NONE`, `@n`.
 - Running section *k* means running the rules of sections 1..k until nothing changes; only SELECT, REMOVE, IFF
   (and REMCOHORT, MOVE, SWITCH) send a section round again, `ITERATE` / `NOITERATE` override that.
-- Readings with the same base form and tag set are merged on input and after a rule changes one (with `-t`
-  readings with different traces stay apart); the last reading of a cohort is never removed.
+- Readings with the same base form and tag set are merged after a rule changes one and, as in vislcg3, when the window
+  is done - identical readings in the input are each seen, and traced, by the rules until then (with `-t` readings
+  with different traces stay apart); the last reading of a cohort is never removed. `ADD` lists a tag again (and is
+  traced again) every time its rule runs; an `IFF` whose contexts fail and whose targets are all the readings of a cohort
+  removes nothing but labels them, as vislcg3 does.
 - Sets: `LIST`, `SET` with `OR`, `+`, `-` (on readings) and `^` (the same as `-`), `\`, `∆`, `∩` (on the tags of lists), `$$Set` / `&&Set`
   unification, static tags after the word form, `SETS` headings, CG-2 style rules with the contexts straight
   after the target.

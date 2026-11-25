@@ -165,7 +165,6 @@ def parse_stream(
         if has_dep:
             extract_dependency(c)
         split_all_mappings(c, mapping_prefix=mapping_prefix)
-        c.dedupe_readings()
 
     def finish_window():
         nonlocal current_window, current_cohort, reading_stack, cohort_counter

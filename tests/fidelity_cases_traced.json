@@ -172,5 +172,107 @@
   "grammar": "DELIMITERS = \"<.>\" ;\nLIST A = A ;\nLIST B = B ;\nSETPARENT A TO (1W B) ;\nSETPARENT SAFE A TO (*1W (*)) ;\n",
   "input": "\"<a1>\"\n\t\"a1\" A\n\"<.>\"\n\t\".\" CLB\n\"<b1>\"\n\t\"b1\" B\n\"<.>\"\n\t\".\" CLB\n\"<c1>\"\n\t\"c1\" C\n\"<.>\"\n\t\".\" CLB\n",
   "expected": "\"<a1>\"\n\t\"a1\" A #1->2 SETPARENT:5\n\"<.>\"\n\t\".\" CLB #2->2\n\"<b1>\"\n\t\"b1\" B #1->1\n\"<.>\"\n\t\".\" CLB #2->2\n\"<c1>\"\n\t\"c1\" C #1->1\n\"<.>\"\n\t\".\" CLB #2->2\n"
+ },
+ {
+  "name": "iff_all_readings_label_only",
+  "grammar": "DELIMITERS = \"<.>\" ;\nLIST A = A ;\nLIST B = B ;\nLIST C = C ;\nLIST D = D ;\nSECTION\nIFF B (-2 B) ;\nIFF B (-2 B) ;\n",
+  "input": "\"<w>\"\n\t\"w\" B D\n\t\"w\" B C\n\"<.>\"\n\t\".\" CLB\n",
+  "expected": "\"<w>\"\n\t\"w\" B D IFF:7 IFF:8\n\t\"w\" B C IFF:7 IFF:8\n\"<.>\"\n\t\".\" CLB\n"
+ },
+ {
+  "name": "iff_stuck_rest_of_window",
+  "grammar": "DELIMITERS = \"<.>\" ;\nLIST A = A ;\nLIST B = B ;\nLIST C = C ;\nLIST D = D ;\nSECTION\nIFF B (*1 C) ;\n",
+  "input": "\"<w2>\"\n\t\"w\" B\n\t\"w\" B\n\"<w3>\"\n\t\"w\" A\n\t\"w\" A B\n\"<w4>\"\n\t\"w\" A\n\t\"w\" A B\n\"<.>\"\n\t\".\" CLB\n",
+  "expected": "\"<w2>\"\n\t\"w\" B IFF:7\n\"<w3>\"\n\t\"w\" A\n\t\"w\" A B IFF:7\n\"<w4>\"\n\t\"w\" A\n\t\"w\" A B IFF:7\n\"<.>\"\n\t\".\" CLB\n"
+ },
+ {
+  "name": "add_twice_lists_tag_twice",
+  "grammar": "DELIMITERS = \"<.>\" ;\nLIST A = A ;\nLIST B = B ;\nLIST C = C ;\nLIST D = D ;\nSECTION\nADD (X) D ;\nADD (X) A ;\nADD (Y) A ;\n",
+  "input": "\"<w>\"\n\t\"w\" A D\n\t\"w\" A\n\t\"w\" B\n\"<.>\"\n\t\".\" CLB\n",
+  "expected": "\"<w>\"\n\t\"w\" A D X X Y ADD:7 ADD:8 ADD:9\n\t\"w\" A X Y ADD:8 ADD:9\n\t\"w\" B\n\"<.>\"\n\t\".\" CLB\n"
+ },
+ {
+  "name": "add_refires_on_second_pass",
+  "grammar": "DELIMITERS = \"<.>\" ;\nLIST A = A ;\nLIST B = B ;\nLIST C = C ;\nLIST D = D ;\nSECTION\nADD (X) A ;\nREMOVE B IF (-1 A) ;\n",
+  "input": "\"<w>\"\n\t\"w\" A\n\"<v>\"\n\t\"v\" B\n\t\"v\" A\n\"<.>\"\n\t\".\" CLB\n",
+  "expected": "\"<w>\"\n\t\"w\" A X X ADD:7 ADD:7\n\"<v>\"\n\t\"v\" A X X ADD:7 ADD:7\n;\t\"v\" B REMOVE:8\n\"<.>\"\n\t\".\" CLB\n"
+ },
+ {
+  "name": "duplicate_input_readings_iff",
+  "grammar": "DELIMITERS = \"<.>\" ;\nLIST A = A ;\nLIST B = B ;\nLIST C = C ;\nLIST D = D ;\nSECTION\nIFF D (0 B) ;\n",
+  "input": "\"<w>\"\n\t\"w\" A D\n\t\"w\" A D\n\t\"w\" A B\n\"<.>\"\n\t\".\" CLB\n",
+  "expected": "\"<w>\"\n\t\"w\" A D IFF:7 IFF:7\n;\t\"w\" A B IFF:7\n\"<.>\"\n\t\".\" CLB\n"
+ },
+ {
+  "name": "iff_random_8",
+  "grammar": "DELIMITERS = \"<.>\" ;\nLIST A = A ;\nLIST B = B ;\nLIST C = C ;\nLIST D = D ;\nSECTION\nIFF D  ;\nIFF A  ;\n",
+  "input": "\"<w0>\"\n\t\"w\" D\n\"<w1>\"\n\t\"w\" D\n\t\"w\" D\n\t\"w\" B D\n\"<.>\"\n\t\".\" CLB\n",
+  "expected": "\"<w0>\"\n\t\"w\" D\n\"<w1>\"\n\t\"w\" D\n\t\"w\" B D\n\"<.>\"\n\t\".\" CLB\n"
+ },
+ {
+  "name": "add_random_8",
+  "grammar": "DELIMITERS = \"<.>\" ;\nLIST A = A ;\nLIST B = B ;\nLIST C = C ;\nLIST D = D ;\nSECTION\nADD (X) D  ;\nADD (X) A  ;\n",
+  "input": "\"<w0>\"\n\t\"w\" A D\n\"<w1>\"\n\t\"w\" D\n\t\"w\" D\n\"<w2>\"\n\t\"w\" A B\n\"<w3>\"\n\t\"w\" D\n\t\"w\" A C\n\t\"w\" A\n\"<w4>\"\n\t\"w\" A\n\t\"w\" A B\n\"<.>\"\n\t\".\" CLB\n",
+  "expected": "\"<w0>\"\n\t\"w\" A D X X ADD:7 ADD:8\n\"<w1>\"\n\t\"w\" D X ADD:7\n\"<w2>\"\n\t\"w\" A B X ADD:8\n\"<w3>\"\n\t\"w\" D X ADD:7\n\t\"w\" A C X ADD:8\n\t\"w\" A X ADD:8\n\"<w4>\"\n\t\"w\" A X ADD:8\n\t\"w\" A B X ADD:8\n\"<.>\"\n\t\".\" CLB\n"
+ },
+ {
+  "name": "iff_random_11",
+  "grammar": "DELIMITERS = \"<.>\" ;\nLIST A = A ;\nLIST B = B ;\nLIST C = C ;\nLIST D = D ;\nSECTION\nIFF D (NOT -1 B) (NOT *-1 B) ;\nIFF D (1 A) ;\nIFF D (NOT 2 B) (NOT 1 A) ;\nIFF A  ;\n",
+  "input": "\"<w0>\"\n\t\"w\" D\n\t\"w\" B D\n\t\"w\" C\n\"<w1>\"\n\t\"w\" A\n\t\"w\" C D\n\"<.>\"\n\t\".\" CLB\n",
+  "expected": "\"<w0>\"\n\t\"w\" D IFF:7 IFF:9 IFF:9\n\t\"w\" B D IFF:7 IFF:9 IFF:9\n;\t\"w\" C IFF:7\n\"<w1>\"\n\t\"w\" A\n;\t\"w\" C D IFF:7\n\"<.>\"\n\t\".\" CLB\n"
+ },
+ {
+  "name": "add_random_11",
+  "grammar": "DELIMITERS = \"<.>\" ;\nLIST A = A ;\nLIST B = B ;\nLIST C = C ;\nLIST D = D ;\nSECTION\nADD (X) D (NOT -1 B) (NOT *-1 B) ;\nADD (X) C  ;\nADD (Z) D (NOT -2 B) ;\nADD (X) A  ;\n",
+  "input": "\"<w0>\"\n\t\"w\" D\n\"<w1>\"\n\t\"w\" B\n\t\"w\" A D\n\"<.>\"\n\t\".\" CLB\n",
+  "expected": "\"<w0>\"\n\t\"w\" D X Z ADD:7 ADD:9\n\"<w1>\"\n\t\"w\" B\n\t\"w\" A D X Z X ADD:7 ADD:9 ADD:10\n\"<.>\"\n\t\".\" CLB\n"
+ },
+ {
+  "name": "iff_random_13",
+  "grammar": "DELIMITERS = \"<.>\" ;\nLIST A = A ;\nLIST B = B ;\nLIST C = C ;\nLIST D = D ;\nSECTION\nIFF B (-2 B) (-2 B) ;\nIFF A (-2 C) (*-1 B) ;\nIFF C  ;\n",
+  "input": "\"<w0>\"\n\t\"w\" B D\n\t\"w\" B C\n\"<.>\"\n\t\".\" CLB\n",
+  "expected": "\"<w0>\"\n\t\"w\" B C IFF:7 IFF:9\n;\t\"w\" B D IFF:7 IFF:9\n\"<.>\"\n\t\".\" CLB\n"
+ },
+ {
+  "name": "add_random_13",
+  "grammar": "DELIMITERS = \"<.>\" ;\nLIST A = A ;\nLIST B = B ;\nLIST C = C ;\nLIST D = D ;\nSECTION\nADD (X) B (-2 B) (-2 B) ;\nADD (Y) B (1 D) (0 A) ;\nADD (X) A (-2 D) ;\n",
+  "input": "\"<w0>\"\n\t\"w\" D\n\t\"w\" C D\n\"<w1>\"\n\t\"w\" A C\n\t\"w\" B D\n\t\"w\" B D\n\"<w2>\"\n\t\"w\" B\n\t\"w\" C\n\"<.>\"\n\t\".\" CLB\n",
+  "expected": "\"<w0>\"\n\t\"w\" D\n\t\"w\" C D\n\"<w1>\"\n\t\"w\" A C\n\t\"w\" B D\n\"<w2>\"\n\t\"w\" B\n\t\"w\" C\n\"<.>\"\n\t\".\" CLB\n"
+ },
+ {
+  "name": "iff_random_21",
+  "grammar": "DELIMITERS = \"<.>\" ;\nLIST A = A ;\nLIST B = B ;\nLIST C = C ;\nLIST D = D ;\nSECTION\nIFF D (*-1 B) (0 B) ;\nIFF A  ;\n",
+  "input": "\"<w0>\"\n\t\"w\" A B\n\t\"w\" B\n\t\"w\" D\n\"<w1>\"\n\t\"w\" A D\n\t\"w\" A D\n\t\"w\" A B\n\"<w2>\"\n\t\"w\" A\n\t\"w\" D\n\t\"w\" C\n\"<.>\"\n\t\".\" CLB\n",
+  "expected": "\"<w0>\"\n\t\"w\" A B IFF:8\n;\t\"w\" B IFF:8\n;\t\"w\" D IFF:7\n\"<w1>\"\n\t\"w\" A D IFF:7 IFF:7\n;\t\"w\" A B IFF:7\n\"<w2>\"\n\t\"w\" A IFF:8\n;\t\"w\" D IFF:7\n;\t\"w\" C IFF:8\n\"<.>\"\n\t\".\" CLB\n"
+ },
+ {
+  "name": "add_random_21",
+  "grammar": "DELIMITERS = \"<.>\" ;\nLIST A = A ;\nLIST B = B ;\nLIST C = C ;\nLIST D = D ;\nSECTION\nADD (Z) D (*-1 B) (0 B) ;\nADD (Y) A  ;\n",
+  "input": "\"<w0>\"\n\t\"w\" B\n\t\"w\" B\n\"<w1>\"\n\t\"w\" D\n\t\"w\" A D\n\t\"w\" A D\n\"<w2>\"\n\t\"w\" A B\n\t\"w\" A\n\t\"w\" D\n\"<w3>\"\n\t\"w\" D\n\"<w4>\"\n\t\"w\" A\n\"<.>\"\n\t\".\" CLB\n",
+  "expected": "\"<w0>\"\n\t\"w\" B\n\"<w1>\"\n\t\"w\" D\n\t\"w\" A D Y ADD:8\n\"<w2>\"\n\t\"w\" A B Y ADD:8\n\t\"w\" A Y ADD:8\n\t\"w\" D Z ADD:7\n\"<w3>\"\n\t\"w\" D\n\"<w4>\"\n\t\"w\" A Y ADD:8\n\"<.>\"\n\t\".\" CLB\n"
+ },
+ {
+  "name": "iff_random_22",
+  "grammar": "DELIMITERS = \"<.>\" ;\nLIST A = A ;\nLIST B = B ;\nLIST C = C ;\nLIST D = D ;\nSECTION\nIFF A (-1 A) (NOT -2 C) ;\nIFF B (*1 B) ;\n",
+  "input": "\"<w0>\"\n\t\"w\" A\n\t\"w\" C D\n\t\"w\" B\n\"<w1>\"\n\t\"w\" C\n\"<w2>\"\n\t\"w\" B C\n\t\"w\" B C\n\t\"w\" B C\n\"<w3>\"\n\t\"w\" C\n\t\"w\" D\n\"<w4>\"\n\t\"w\" D\n\t\"w\" C\n\"<.>\"\n\t\".\" CLB\n",
+  "expected": "\"<w0>\"\n\t\"w\" B IFF:8\n;\t\"w\" A IFF:7\n;\t\"w\" C D IFF:8\n\"<w1>\"\n\t\"w\" C\n\"<w2>\"\n\t\"w\" B C IFF:8 IFF:8\n\"<w3>\"\n\t\"w\" C\n\t\"w\" D\n\"<w4>\"\n\t\"w\" D\n\t\"w\" C\n\"<.>\"\n\t\".\" CLB\n"
+ },
+ {
+  "name": "add_random_22",
+  "grammar": "DELIMITERS = \"<.>\" ;\nLIST A = A ;\nLIST B = B ;\nLIST C = C ;\nLIST D = D ;\nSECTION\nADD (X) A (-1 A) (NOT -2 C) ;\nADD (Y) C  ;\n",
+  "input": "\"<w0>\"\n\t\"w\" A\n\"<w1>\"\n\t\"w\" C D\n\t\"w\" B\n\t\"w\" A\n\"<w2>\"\n\t\"w\" C\n\t\"w\" D\n\t\"w\" B C\n\"<w3>\"\n\t\"w\" D\n\t\"w\" C\n\"<w4>\"\n\t\"w\" D\n\t\"w\" C D\n\t\"w\" B C\n\"<.>\"\n\t\".\" CLB\n",
+  "expected": "\"<w0>\"\n\t\"w\" A\n\"<w1>\"\n\t\"w\" C D Y ADD:8\n\t\"w\" B\n\t\"w\" A X ADD:7\n\"<w2>\"\n\t\"w\" C Y ADD:8\n\t\"w\" D\n\t\"w\" B C Y ADD:8\n\"<w3>\"\n\t\"w\" D\n\t\"w\" C Y ADD:8\n\"<w4>\"\n\t\"w\" D\n\t\"w\" C D Y ADD:8\n\t\"w\" B C Y ADD:8\n\"<.>\"\n\t\".\" CLB\n"
+ },
+ {
+  "name": "iff_random_39",
+  "grammar": "DELIMITERS = \"<.>\" ;\nLIST A = A ;\nLIST B = B ;\nLIST C = C ;\nLIST D = D ;\nSECTION\nIFF D  ;\nIFF B (NOT 2 A) ;\n",
+  "input": "\"<w0>\"\n\t\"w\" A B\n\t\"w\" A C\n\t\"w\" A\n\"<w1>\"\n\t\"w\" A D\n\t\"w\" C\n\"<w2>\"\n\t\"w\" D\n\t\"w\" C\n\t\"w\" A\n\"<.>\"\n\t\".\" CLB\n",
+  "expected": "\"<w0>\"\n\t\"w\" A B IFF:8\n;\t\"w\" A C IFF:8\n;\t\"w\" A IFF:8\n\"<w1>\"\n\t\"w\" A D IFF:7\n;\t\"w\" C IFF:7\n\"<w2>\"\n\t\"w\" D IFF:7\n;\t\"w\" C IFF:7\n;\t\"w\" A IFF:7\n\"<.>\"\n\t\".\" CLB\n"
+ },
+ {
+  "name": "add_random_39",
+  "grammar": "DELIMITERS = \"<.>\" ;\nLIST A = A ;\nLIST B = B ;\nLIST C = C ;\nLIST D = D ;\nSECTION\nADD (X) D  ;\nADD (X) D (NOT 1 C) (NOT *1 B) ;\n",
+  "input": "\"<w0>\"\n\t\"w\" C\n\t\"w\" A\n\t\"w\" C D\n\"<w1>\"\n\t\"w\" C\n\"<w2>\"\n\t\"w\" D\n\t\"w\" C\n\t\"w\" A\n\"<.>\"\n\t\".\" CLB\n",
+  "expected": "\"<w0>\"\n\t\"w\" C\n\t\"w\" A\n\t\"w\" C D X ADD:7\n\"<w1>\"\n\t\"w\" C\n\"<w2>\"\n\t\"w\" D X X ADD:7 ADD:8\n\t\"w\" C\n\t\"w\" A\n\"<.>\"\n\t\".\" CLB\n"
  }
 ]

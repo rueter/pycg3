@@ -346,6 +346,16 @@ class Cohort:
             keep.append(r)
         changed = len(keep) != len(self.readings)
         self.readings = keep
+        if self.deleted_readings and len(self.deleted_readings) > 1:
+            seen_del, kept_del = set(), []
+            for r in self.deleted_readings:
+                key = (r.identity(), tuple(r.trace) if with_trace else ())
+                if key in seen_del:
+                    changed = True
+                    continue
+                seen_del.add(key)
+                kept_del.append(r)
+            self.deleted_readings = kept_del
         return changed
 
     def active_readings(self) -> List[Reading]:

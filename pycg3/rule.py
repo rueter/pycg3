@@ -61,6 +61,7 @@ class Rule:
     def apply_to_window(self, window: SingleWindow, grammar: Any) -> bool:
         """Apply the rule to every cohort of the window once. True if anything changed."""
         changed = False
+        stuck = False           # IFF: a cohort whose every reading was to go was met (see _iff_remove)
         i = 0
         if self._maps is None:
             self._maps = self._mentions_mapping_tag(grammar)
@@ -101,7 +102,8 @@ class Rule:
                 tests_ok = all(t.evaluate(window, i, grammar) for t in self.context_tests)
             if not tests_ok:
                 if self.type == 'IFF':      # IFF: SELECT where the contexts hold, REMOVE where they do not
-                    changed = self._remove(cohort, targets) or changed
+                    did, stuck = self._iff_remove(cohort, targets, stuck)
+                    changed = did or changed
                 i += 1
                 continue
             did, delta = self._act(window, i, cohort, targets, grammar)
@@ -419,6 +421,20 @@ class Rule:
             return reading.sub_reading(self.sub) or reading
         return reading
 
+    def _iff_remove(self, cohort: Cohort, targets: List[Reading], stuck: bool) -> Tuple[bool, bool]:
+        """The REMOVE half of IFF. Where a plain REMOVE would take every reading of a cohort and so does nothing, IFF
+        still writes its label on all of them (each time the section is run) although none is removed - and from
+        then on, for the rest of that run of the rule over the window, it only labels the readings it should have
+        removed. Returns (changed, stuck)."""
+        active = [r for r in cohort.readings if not r.deleted]
+        if len(active) <= 1:
+            return False, stuck
+        if stuck or len(targets) >= len(active):
+            for r in targets:
+                self._trace_holder(r).trace.append(self.label)
+            return False, True
+        return self._remove(cohort, targets), stuck
+
     def _remove(self, cohort: Cohort, targets: List[Reading]) -> bool:
         active = [r for r in cohort.readings if not r.deleted]
         if len(active) <= 1 or len(targets) >= len(active):
@@ -443,16 +459,19 @@ class Rule:
         for r in targets:
             if r.mapped:                 # as in vislcg3, MAP, ADD and REPLACE leave a mapped reading alone
                 continue
-            did = False
+            # vislcg3 appends the tags every time the rule runs: a tag the reading has already is listed twice (the
+            # tag set, and so the identity of the reading, stays the same) and the rule is traced once more.
             for tag in self._ordered_action_tags(mp):
-                if not r.has_tag(tag):
-                    r.add_tag(tag, mapping_prefix=mp)
-                    did = True
-            if did:
-                if is_map:
-                    r.mapped = True
-                r.trace.append(self.label)
-                changed = True
+                r.tags.append(tag)
+                r._tag_set.add(tag)
+                if tag.startswith(mp):
+                    r.mapping_tags.add(tag)
+            r._match_cache = None
+            r.changed = True
+            if is_map:
+                r.mapped = True
+            r.trace.append(self.label)
+            changed = True
         return changed
 
     def _substitute(self, targets: List[Reading], mp: str) -> bool:

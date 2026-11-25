@@ -56,6 +56,11 @@ class Disambiguator:
         for rule in self.grammar.after_sections:
             rule.apply_to_window(window, self.grammar)
 
+        # vislcg3 lets identical readings of the input be (rules see, and may trace, each of them) and merges them
+        # when the window is done
+        trace_mode = getattr(self.grammar, 'trace_mode', False)
+        for cohort in window.cohorts:
+            cohort.dedupe_readings(with_trace=trace_mode)
         return window
 
     def run_stream(
